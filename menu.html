@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>משחקי אקולוגיה 🌿</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #1a1a2e; color: #fff;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .hero  { font-size: 70px; margin-bottom: 12px; animation: bob 2.5s ease-in-out infinite; }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    h1 { font-size: 1.9rem; color: #f9c74f; text-align: center; margin-bottom: 6px; }
+    .sub { font-size: .88rem; color: #aaa; text-align: center; margin-bottom: 36px; }
+
+    .card {
+      width: 100%; max-width: 360px; border-radius: 20px;
+      padding: 22px 20px; margin-bottom: 16px; cursor: pointer;
+      text-decoration: none; display: block;
+      transition: transform .18s;
+    }
+    .card:active { transform: scale(.97); }
+    .card-quiz {
+      background: linear-gradient(135deg, #2d7d46, #52b788);
+      box-shadow: 0 0 24px rgba(45,125,70,.4);
+    }
+    .card-adv {
+      background: linear-gradient(135deg, #1971c2, #4cc9f0);
+      box-shadow: 0 0 24px rgba(25,113,194,.4);
+    }
+    .card-emoji { font-size: 2.4rem; margin-bottom: 8px; }
+    .card-title { font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .card-desc  { font-size: .82rem; color: rgba(255,255,255,.85); line-height: 1.5; }
+    .footer { font-size: .75rem; color: #444; margin-top: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="hero">🌿</div>
+  <h1>משחקי אקולוגיה</h1>
+  <p class="sub">כיתה יא · בחר/י משחק</p>
+
+  <a class="card card-quiz" href="index.html">
+    <div class="card-emoji">🧠</div>
+    <div class="card-title">אקו-קוויז</div>
+    <div class="card-desc">שאלון מהיר לפי נושאים · 6 רמות + אתגר סופי · כוכבים ורמזים</div>
+  </a>
+
+  <a class="card card-adv" href="adventure.html">
+    <div class="card-emoji">🧑‍🔬</div>
+    <div class="card-title">מסע האקולוג</div>
+    <div class="card-desc">הרפתקה עם סיפור · מדבר, ים, יער ועמק · לבבות ומטבעות</div>
+  </a>
+
+  <p class="footer">💪 בהצלחה — אנחנו איתכם ❤️</p>
+</body>
+</html>

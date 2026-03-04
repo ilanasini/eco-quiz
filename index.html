@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>אקו-קוויז 🌿</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:  #2d7d46;
+      --lgreen: #52b788;
+      --yellow: #ffd166;
+      --orange: #ef8c00;
+      --red:    #e63946;
+      --blue:   #4361ee;
+      --bg:     #edf7ee;
+      --card:   #ffffff;
+      --text:   #1a1a2e;
+      --shadow: 0 4px 18px rgba(0,0,0,0.10);
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Screens ─────────────────────────────── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .screen.active { display: flex; }
+
+    /* ── Buttons ─────────────────────────────── */
+    .btn {
+      display: block; width: 100%; padding: 15px 20px;
+      border-radius: 16px; border: none;
+      font-size: 1.05rem; font-family: inherit; font-weight: 700;
+      cursor: pointer; transition: all .18s; text-align: center;
+    }
+    .btn-primary {
+      background: var(--green); color: #fff;
+      box-shadow: 0 4px 14px rgba(45,125,70,.35);
+    }
+    .btn-primary:active { background: #235e35; transform: translateY(1px); }
+    .btn-secondary {
+      background: #fff; color: var(--green);
+      border: 2px solid var(--green); margin-top: 10px;
+    }
+    .btn-secondary:active { background: #f0fff4; }
+    .back-btn {
+      align-self: flex-start; background: none; border: none;
+      font-size: 1rem; color: var(--green); cursor: pointer;
+      font-family: inherit; padding: 6px 0; margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    /* ── Welcome ─────────────────────────────── */
+    .hero { font-size: 76px; margin: 36px 0 14px; animation: bob 2.2s ease-in-out infinite; }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    h1 { font-size: 2.1rem; color: var(--green); text-align: center; margin-bottom: 6px; }
+    .subtitle { color: #666; text-align: center; font-size: .9rem; margin-bottom: 32px; }
+    .welcome-war {
+      margin-top: auto; font-size: .8rem; color: #aaa;
+      text-align: center; padding-top: 30px;
+    }
+
+    /* ── Level grid ──────────────────────────── */
+    .section-title { font-size: 1.35rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .section-sub   { font-size: .82rem; color: #888; margin-bottom: 14px; }
+
+    .levels-grid {
+      width: 100%; display: grid;
+      grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 8px;
+    }
+    .level-card {
+      background: #fff; border-radius: 18px; padding: 16px 10px;
+      text-align: center; cursor: pointer;
+      box-shadow: var(--shadow); transition: all .18s;
+      border: 3px solid transparent;
+    }
+    .level-card:active { border-color: var(--green); transform: translateY(-2px); }
+    .level-emoji { font-size: 2rem; margin-bottom: 6px; }
+    .level-title { font-size: .82rem; font-weight: 700; color: var(--text); }
+    .level-stars { font-size: .78rem; color: var(--yellow); margin-top: 4px; min-height: 1em; }
+    .level-card.final-card {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--green), var(--lgreen));
+    }
+    .level-card.final-card .level-title,
+    .level-card.final-card .level-stars { color: #fff; }
+
+    /* ── Quiz header ─────────────────────────── */
+    .quiz-header {
+      width: 100%; display: flex;
+      justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .lives-disp  { font-size: 1.25rem; letter-spacing: 2px; }
+    .score-disp  { font-size: 1rem; font-weight: 700; color: var(--green); }
+    .streak-disp { font-size: .85rem; color: var(--orange); font-weight: 700; }
+
+    .progress-wrap {
+      width: 100%; height: 8px; background: #d8ead9;
+      border-radius: 4px; overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--lgreen));
+      border-radius: 4px; transition: width .4s ease;
+    }
+    .level-badge {
+      font-size: .72rem; color: #888;
+      background: #e8f4e9; padding: 3px 10px;
+      border-radius: 20px; margin-bottom: 12px; align-self: flex-start;
+    }
+
+    /* ── Question card ───────────────────────── */
+    .q-card {
+      background: #fff; border-radius: 20px; padding: 20px 18px;
+      width: 100%; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .q-num  { font-size: .75rem; color: #bbb; margin-bottom: 6px; }
+    .q-text { font-size: 1.05rem; line-height: 1.65; font-weight: 600; }
+
+    /* ── Options ─────────────────────────────── */
+    .options { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%; padding: 13px 16px;
+      border-radius: 14px; border: 2px solid #e0e0e0;
+      background: #fff; text-align: right;
+      font-size: .93rem; font-family: inherit;
+      cursor: pointer; transition: all .15s; line-height: 1.4;
+    }
+    .opt-btn:not(:disabled):active { border-color: var(--green); background: #f0fff4; }
+    .opt-btn.correct { border-color: #2d7d46; background: #d4edda; color: #155724; }
+    .opt-btn.wrong   { border-color: var(--red); background: #f8d7da; color: #721c24; }
+    .opt-btn:disabled { cursor: default; }
+
+    /* ── Hint ────────────────────────────────── */
+    .hint-row { display: flex; align-items: center; gap: 8px; width: 100%; margin: 8px 0 0; }
+    .hint-btn {
+      background: var(--yellow); color: #333; border: none;
+      padding: 8px 14px; border-radius: 12px; font-size: .85rem;
+      cursor: pointer; font-family: inherit; font-weight: 700; white-space: nowrap;
+    }
+    .hint-btn:disabled { opacity: .5; cursor: default; }
+    .hint-box {
+      background: #fffde7; border: 1px solid #ffe082;
+      padding: 10px 12px; border-radius: 12px;
+      font-size: .85rem; margin-top: 8px;
+      width: 100%; display: none; line-height: 1.5;
+    }
+
+    /* ── Feedback ────────────────────────────── */
+    .feedback {
+      width: 100%; padding: 13px 16px; border-radius: 14px;
+      text-align: center; font-weight: 700; font-size: .95rem;
+      margin-top: 10px; display: none; line-height: 1.4;
+    }
+    .feedback.correct { background: #d4edda; color: #155724; display: block; }
+    .feedback.wrong   { background: #f8d7da; color: #721c24; display: block; }
+    .next-btn { margin-top: 10px; display: none; }
+
+    /* ── Result ──────────────────────────────── */
+    .res-emoji { font-size: 74px; margin: 28px 0 10px; }
+    .res-pct   { font-size: 2.8rem; font-weight: 800; color: var(--green); }
+    .res-stars { font-size: 2.2rem; margin: 4px 0 8px; }
+    .res-msg   { font-size: .95rem; text-align: center; color: #555; margin-bottom: 18px; }
+
+    .wrongs-title { font-weight: 700; font-size: .9rem; margin-bottom: 8px; align-self: flex-start; }
+    .wrong-item {
+      width: 100%; background: #fff5f5; border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 7px; font-size: .82rem;
+      border-right: 4px solid var(--red); line-height: 1.5;
+    }
+    .wrong-item .wq { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .wrong-item .wa { color: var(--red); }
+    .wrong-item .wc { color: var(--green); font-weight: 600; }
+
+    .res-actions { width: 100%; display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+
+    /* ── Glossary ────────────────────────────── */
+    .gloss-card {
+      background: #fff; border-radius: 16px; padding: 14px 16px;
+      margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.07); width: 100%;
+    }
+    .gloss-term { font-weight: 700; color: var(--green); margin-bottom: 5px; }
+    .gloss-def  { font-size: .87rem; color: #444; line-height: 1.55; }
+
+    /* ── Confetti ────────────────────────────── */
+    @keyframes fall {
+      0%   { transform: translateY(-80px) rotate(0deg);   opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .conf { position: fixed; z-index: 999; animation: fall linear forwards; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════ WELCOME ════════ -->
+<div id="s-welcome" class="screen active">
+  <div class="hero">🌿</div>
+  <h1>אקו-קוויז</h1>
+  <p class="subtitle">משחק לימוד אקולוגיה · כיתה יא</p>
+
+  <button class="btn btn-primary" style="max-width:300px" onclick="go('s-levels')">🎮 שחק עכשיו</button>
+  <button class="btn btn-secondary" style="max-width:300px" onclick="go('s-glossary')">📚 מילון מושגים</button>
+
+  <p class="welcome-war">💪 בהצלחה! אנחנו איתכם ❤️</p>
+</div>
+
+<!-- ════════ LEVELS ════════ -->
+<div id="s-levels" class="screen">
+  <button class="back-btn" onclick="go('s-welcome')">← חזרה</button>
+  <div class="section-title">בחר נושא</div>
+  <div class="section-sub">כל רמה — נושא אחר. אסוף 3 כוכבים!</div>
+  <div class="levels-grid" id="levels-grid"></div>
+</div>
+
+<!-- ════════ QUIZ ════════ -->
+<div id="s-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="lives-disp" id="lives-disp">❤️❤️❤️</div>
+    <div class="streak-disp" id="streak-disp"></div>
+    <div class="score-disp"  id="score-disp">0 נק׳</div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="prog"></div></div>
+  <div class="level-badge" id="l-badge">נושא</div>
+
+  <div class="q-card">
+    <div class="q-num"  id="q-num">שאלה 1 מתוך 5</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="hint-row">
+    <button class="hint-btn" id="hint-btn" onclick="showHint()">💡 רמז</button>
+  </div>
+  <div class="hint-box" id="hint-box"></div>
+
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn btn-primary next-btn" id="next-btn" onclick="nextQ()">הבא ←</button>
+</div>
+
+<!-- ════════ RESULT ════════ -->
+<div id="s-result" class="screen">
+  <div class="res-emoji" id="res-emoji">🎉</div>
+  <div class="res-pct"   id="res-pct">0%</div>
+  <div class="res-stars" id="res-stars">☆☆☆</div>
+  <div class="res-msg"   id="res-msg"></div>
+
+  <div class="wrongs-title" id="wrongs-title" style="display:none">📝 שאלות לחזרה:</div>
+  <div id="wrongs-list" style="width:100%"></div>
+
+  <div class="res-actions">
+    <button class="btn btn-primary"   onclick="retry()">🔁 נסה שוב</button>
+    <button class="btn btn-secondary" onclick="go('s-levels')">📋 בחר נושא</button>
+  </div>
+</div>
+
+<!-- ════════ GLOSSARY ════════ -->
+<div id="s-glossary" class="screen">
+  <button class="back-btn" onclick="go('s-welcome')">← חזרה</button>
+  <div class="section-title">📚 מילון מושגים</div>
+  <div class="section-sub">כל מושגי האקולוגיה שלך</div>
+  <div id="gloss-list" style="width:100%"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+
+const LEVELS = [
+  {
+    title: "מושגי יסוד", emoji: "🌍",
+    qs: [
+      { q: "מהי מערכת אקולוגית?",
+        opts: ["כלל המרכיבים הביוטיים והאביוטיים המאפשרים קיום יחסי גומלין בבית גידול מסוים",
+               "אוסף של מינים החיים יחד ומקיימים יחסי גומלין",
+               "המקום שבו היצור החי שוכן ומתפתח",
+               "יחסי גומלין בין מינים שונים בלבד"],
+        a: 0, hint: "מערכת אקולוגית = יצורים חיים + תנאי הסביבה יחדיו." },
+
+      { q: "מה ההבדל בין מרכיב ביוטי לאביוטי?",
+        opts: ["ביוטי = יצורים חיים, אביוטי = תנאי סביבה ומשאבים",
+               "ביוטי = צמחים בלבד, אביוטי = בעלי חיים",
+               "ביוטי = מים ואוויר, אביוטי = אדמה",
+               "ביוטי = מינרלים, אביוטי = אורגניזמים"],
+        a: 0, hint: "Bio = חיים. Abiotic = ללא חיים." },
+
+      { q: "מה הוא בית גידול?",
+        opts: ["המקום שבו היצור החי שוכן ומתפתח בדרך כלל",
+               "כלל המינים החיים בסביבה מסוימת",
+               "תהליך ההסתגלות לסביבה",
+               "יחסי הגומלין בין יצורים שונים"],
+        a: 0, hint: "בית גידול יכול להיות ביצה, יער, אפילו עלה של עץ." },
+
+      { q: "מה ההבדל בין מערכת אקולוגית לחברה?",
+        opts: ["חברה = המרכיב הביוטי בלבד; מערכת אקולוגית = ביוטי + אביוטי",
+               "חברה גדולה יותר ממערכת אקולוגית",
+               "מערכת אקולוגית כוללת רק יצורים חיים",
+               "אין הבדל, מדובר במושגים נרדפים"],
+        a: 0, hint: "חברה = רק היצורים החיים. מה עוד יש במערכת אקולוגית?" },
+
+      { q: "מה כוללת ה'חברה' האקולוגית?",
+        opts: ["אוסף מינים החיים יחד ומקיימים יחסי גומלין",
+               "רק הצמחים בבית הגידול",
+               "כל המרכיבים הביוטיים והאביוטיים",
+               "רק הטורפים בסביבה"],
+        a: 0, hint: "חברה = המרכיב הביוטי של מערכת אקולוגית." }
+    ]
+  },
+  {
+    title: "ויסות חום", emoji: "🌡️",
+    qs: [
+      { q: "מי הם הומאותרמיים?",
+        opts: ["אורגניזמים השומרים על טמפרטורת גוף קבועה (יונקים ועופות)",
+               "אורגניזמים שאינם מסוגלים לוויסות חום (זוחלים וחרקים)",
+               "אורגניזמים שחיים בטמפרטורות קיצוניות",
+               "אורגניזמים שמתחממים ישירות מהשמש"],
+        a: 0, hint: "Homeo = שווה/קבוע. הם שומרים על חום גוף קבוע בתוך עצמם." },
+
+      { q: "איזה מהבאים הוא פויקילותרמי?",
+        opts: ["לטאה", "כלב", "נשר", "לוויתן"],
+        a: 0, hint: "פויקילותרמיים = זוחלים, דו-חיים, חרקים." },
+
+      { q: "למה חיות פויקילותרמיות פעילות פחות בחורף?",
+        opts: ["הן תלויות בחום הסביבה ואינן מסוגלות לוויסות פיזיולוגי עצמאי",
+               "הן חסרות מזון בחורף בלבד",
+               "הן ישנות שינת חורף ללא יוצא מן הכלל",
+               "הן נסות לדרום בחורף"],
+        a: 0, hint: "אין להן מנגנון פנימי לחימום — הן תלויות בסביבה." },
+
+      { q: "אילו מהבאים הם הומאותרמיים?",
+        opts: ["יונקים ועופות", "זוחלים ודו-חיים", "חרקים ועכבישים", "דגים ואצות"],
+        a: 0, hint: "חפש את בעלי החיים עם ויסות חום עצמאי." },
+
+      { q: "מה הפירוש של 'הומאוסטזיס' בהקשר של ויסות חום?",
+        opts: ["שמירה על מצב פנימי יציב ועקבי בגוף",
+               "השפעת הסביבה החיצונית על טמפרטורת הגוף",
+               "עלייה בטמפרטורה בתגובה לפעילות גופנית",
+               "ירידה מתוכנת בטמפרטורה בחורף"],
+        a: 0, hint: "הומאו = שווה, סטזיס = עמידות/יציבות." }
+    ]
+  },
+  {
+    title: "שרשרת ומארג מזון", emoji: "🍃",
+    qs: [
+      { q: "מי נמצא בראשית כל שרשרת מזון?",
+        opts: ["יצרנים (צמחים ואצות)",
+               "צרכנים ראשוניים",
+               "טורפי-על",
+               "מפרקים"],
+        a: 0, hint: "מי מייצר חומר אורגני מאנרגיית השמש?" },
+
+      { q: "מה תפקיד המפרקים בשרשרת המזון?",
+        opts: ["פירוק חומרים אורגניים לחומרים אנאורגניים",
+               "ייצור חומר אורגני בפוטוסינתזה",
+               "ציד ואכילה של בעלי חיים",
+               "ספיגת אנרגיית השמש ישירות"],
+        a: 0, hint: "חיידקים ופטריות הם המפרקים. הם מפרישים אנזימים החוצה." },
+
+      { q: "מה ההבדל בין שרשרת מזון למארג מזון?",
+        opts: ["מארג מזון = מספר שרשראות שלובות זו בזו",
+               "שרשרת מזון ארוכה יותר ממארג מזון",
+               "מארג מזון כולל רק צמחים ויצרנים",
+               "אין הבדל משמעותי ביניהם"],
+        a: 0, hint: "בטבע כל אורגניזם ניזון ממספר מקורות — זה מארג." },
+
+      { q: "מדוע מארג מזון מקנה יציבות לאקוסיסטם?",
+        opts: ["כל אורגניזם ניזון ממספר מקורות מזון",
+               "יש בו פחות מינים",
+               "הוא פשוט יותר לניהול",
+               "הוא כולל רק יצרנים"],
+        a: 0, hint: "מה קורה אם מין אחד נעלם? האם האקוסיסטם קורס?" },
+
+      { q: "מה מייצג גודל כל רמה בפירמידת הביומסה?",
+        opts: ["כמות החומר האורגני (ביומסה) בכל הרמה",
+               "מספר המינים ברמה",
+               "הגובה הממוצע של היצורים",
+               "כמות אנרגיית השמש שנצרכת"],
+        a: 0, hint: "ביומסה = משקל/כמות החומר האורגני." },
+
+      { q: "למה הביומסה פוחתת ככל שעולים בפירמידה?",
+        opts: ["חלק מתים, חומרים מופרשים ואנרגיה נפלטת כחום",
+               "הטורפים קטנים יותר מהצמחים",
+               "יש פחות שמש ברמות הגבוהות",
+               "המפרקים מפרקים הכל"],
+        a: 0, hint: "תחשוב מה קורה לאנרגיה בכל מעבר בשרשרת." }
+    ]
+  },
+  {
+    title: "אוטוטרופים והטרוטרופים", emoji: "⚡",
+    qs: [
+      { q: "מה מאפיין אוטוטרופים?",
+        opts: ["מייצרים חומר אורגני מחומרים אנאורגניים בפוטוסינתזה",
+               "ניזונים מחומר אורגני מוכן ממקור חיצוני",
+               "מפרקים חומרים אורגניים לאנאורגניים",
+               "חיים ללא צורך בכל אנרגיה"],
+        a: 0, hint: "Auto = עצמי. הם מייצרים לעצמם." },
+
+      { q: "מה שלוש החשיבויות של אוטוטרופים לחיים על כדור הארץ?",
+        opts: ["מקור החומר האורגני, מקור החמצן, ויסות כמות הפחמן הדו-חמצני",
+               "מקור המים, מקור החמצן, מקור המינרלים",
+               "ייצור חלבונים, ייצור שומנים, ייצור סוכרים",
+               "ספיגת אור, ספיגת מים, ספיגת מינרלים"],
+        a: 0, hint: "פוטוסינתזה: גלוקוז + O₂ נוצרים, CO₂ נצרך." },
+
+      { q: "הטרוטרופים הם:",
+        opts: ["אורגניזמים שחייבים לקבל חומר אורגני ממקור חיצוני",
+               "אורגניזמים המייצרים חומר אורגני בפוטוסינתזה",
+               "אורגניזמים שחיים רק מאנרגיית השמש",
+               "אורגניזמים שמתקיימים ממינרלים"],
+        a: 0, hint: "Hetero = אחר. הם צריכים מישהו אחר בשביל מזון." },
+
+      { q: "צמחים הם:",
+        opts: ["אוטוטרופים", "הטרוטרופים", "מפרקים", "צרכנים שניוניים"],
+        a: 0, hint: "מי מבצע פוטוסינתזה?" },
+
+      { q: "מה תוצרי הפוטוסינתזה שמועילים לאורגניזמים אחרים?",
+        opts: ["גלוקוז (חומר אורגני) וחמצן", "פחמן דו-חמצני ומים", "חנקן ומינרלים", "שתן ופסולת"],
+        a: 0, hint: "אוטוטרופים: הופכים CO₂ + H₂O → גלוקוז + O₂." }
+    ]
+  },
+  {
+    title: "התאמות", emoji: "🌵",
+    qs: [
+      { q: "מה ההבדל בין התאמה מורפולוגית לפיסיולוגית?",
+        opts: ["מורפולוגית = מבנה/צורה; פיסיולוגית = מנגנון פנימי בגוף",
+               "מורפולוגית = פעולות; פיסיולוגית = מבנה",
+               "מורפולוגית = מנגנון פנימי; פיסיולוגית = צורה חיצונית",
+               "אין הבדל, שניהם עוסקים בצורה"],
+        a: 0, hint: "מורפו = צורה. פיסיו = תהליכים פנימיים." },
+
+      { q: "אוזניים גדולות של שועל מדברי לפליטת חום הן:",
+        opts: ["התאמה מורפולוגית", "התאמה פיסיולוגית", "התאמה התנהגותית", "לא התאמה כלל"],
+        a: 0, hint: "אוזניים = מאפיין מבני. איזה סוג?" },
+
+      { q: "יצירת שתן מרוכז בבעל חיים מדברי היא:",
+        opts: ["התאמה פיסיולוגית", "התאמה מורפולוגית", "התאמה התנהגותית", "לא התאמה אקולוגית"],
+        a: 0, hint: "שתן מרוכז = תהליך שמתרחש בכליות. מנגנון פנימי." },
+
+      { q: "פעילות לילית של בעל חיים מדברי היא:",
+        opts: ["התאמה התנהגותית", "התאמה מורפולוגית", "התאמה פיסיולוגית", "התאמה גנטית בלבד"],
+        a: 0, hint: "פעילות לילית = פעולה שהאורגניזם עושה." },
+
+      { q: "מה מגדיר התאמה אקולוגית?",
+        opts: ["שינוי הנובע ממוטציה, המגביר פוטנציאל שרידות ועובר בתורשה",
+               "כל שינוי שהאורגניזם עושה במהלך חייו",
+               "שינוי מודע שהאורגניזם בוחר",
+               "שינוי הסביבה שמשפיע על האורגניזם"],
+        a: 0, hint: "התאמה = מוטציה שהועילה + עברה בתורשה." },
+
+      { q: "עלים שעירים בצמח מדברי הם:",
+        opts: ["התאמה מורפולוגית", "התאמה פיסיולוגית", "התאמה התנהגותית", "לא התאמה"],
+        a: 0, hint: "שיער על עלה = מאפיין מבני/צורני." }
+    ]
+  },
+  {
+    title: "יחסי גומלין", emoji: "🤝",
+    qs: [
+      { q: "מה מסמל הסימון ++ ביחסי גומלין?",
+        opts: ["הדדיות (מוטואליזם) — שני המינים נהנים",
+               "קומנסליזם — אחד נהנה, אחד לא מושפע",
+               "טפילות — אחד נהנה, אחד ניזוק",
+               "תחרות — שניהם ניזוקים"],
+        a: 0, hint: "+ = נהנה. ++ = שניהם מרוויחים." },
+
+      { q: "ציפור המקננת על עץ — איזה יחסי גומלין?",
+        opts: ["קומנסליזם (+0)", "הדדיות (++)", "טפילות (+-)", "תחרות (--)"],
+        a: 0, hint: "הציפור נהנית (קן), העץ לא נהנה ולא ניזוק." },
+
+      { q: "חזזית (אצה + פטרייה) — איזה יחסי גומלין?",
+        opts: ["הדדיות (++) — שניהם נהנים", "קומנסליזם (+0)", "טפילות (+-)", "תחרות (--)"],
+        a: 0, hint: "האצה מייצרת מזון, הפטרייה מספקת מים ומינרלים — שניהם מרוויחים!" },
+
+      { q: "מה ההבדל בין טפילות לטריפה?",
+        opts: ["הטפיל לא בהכרח הורג את הפונדקאי, אלא מנצל אותו",
+               "בטריפה הטורף ניזוק לאחר זמן",
+               "בטפילות שני הצדדים נהנים",
+               "אין הבדל ביניהם"],
+        a: 0, hint: "הטפיל מנצל — לא בהכרח אוכל." },
+
+      { q: "תחרות בין-מינית מתרחשת:",
+        opts: ["בין פרטים ממינים שונים",
+               "בין פרטים מאותו המין",
+               "רק בין צמחים",
+               "רק בין טורפים"],
+        a: 0, hint: "בין-מינית = בין מינים שונים." },
+
+      { q: "מה מייחד סימביוזה?",
+        opts: ["המינים חיים בצמידות ותלויים אחד בשני",
+               "תמיד שני הצדדים נהנים",
+               "מתרחש רק בין בעלי חיים",
+               "מתרחש רק בין מינים מאותה ממלכה"],
+        a: 0, hint: "Symbiosis = חיים יחד. לא חייב ששניהם ירוויחו." },
+
+      { q: "חיידקים במעי האדם — איזה יחסי גומלין?",
+        opts: ["הדדיות (++) — שניהם נהנים", "קומנסליזם (+0)", "טפילות (+-)", "תחרות (--)"],
+        a: 0, hint: "החיידקים מסייעים לעיכול, האדם מספק להם מזון." }
+    ]
+  }
+];
+
+const GLOSSARY = [
+  { t: "מערכת אקולוגית",  d: "כלל המרכיבים הביוטיים והאביוטיים המאפשרים קיום יחסי גומלין בבית גידול מסוים." },
+  { t: "בית גידול",        d: "המקום שבו היצור החי שוכן ומתפתח בדרך כלל (יכול להיות ביצה, יער, עלה עץ)." },
+  { t: "חברה",             d: "המרכיב הביוטי של מערכת אקולוגית — אוסף מינים החיים יחד ומקיימים יחסי גומלין." },
+  { t: "הומאותרמיים",      d: "אורגניזמים השומרים על טמפרטורת גוף קבועה באמצעות מנגנון פיזיולוגי (יונקים ועופות)." },
+  { t: "פויקילותרמיים",    d: "אורגניזמים חסרי יכולת לוויסות חום עצמאי (זוחלים, דו-חיים, חרקים)." },
+  { t: "שרשרת מזון",       d: "יצרנים ▶ צרכן ראשוני ▶ צרכן שניוני ▶ טורף-על. החץ ▶ מראה לאן זורמת האנרגיה." },
+  { t: "מפרקים",           d: "חיידקים ופטריות המפרקים חומרים אורגניים לאנאורגניים. ממחזרים חומרים בסביבה." },
+  { t: "מארג מזון",        d: "מספר שרשראות מזון שלובות — האמת שבטבע. מקנה יציבות לאקוסיסטם." },
+  { t: "פירמידת ביומסה",   d: "תיאור כמות החומר האורגני בכל רמת הזנה. היצרנים בבסיס; ביומסה פוחתת כלפי מעלה." },
+  { t: "אוטוטרופים",       d: "מייצרים חומר אורגני בפוטוסינתזה. תפקידים: מקור חומר אורגני, O₂, ויסות CO₂." },
+  { t: "הטרוטרופים",       d: "חייבים לקבל חומר אורגני מוכן ממקור חיצוני (צרכנים)." },
+  { t: "התאמה",            d: "שינוי הנובע ממוטציה, המגביר פוטנציאל שרידות ועובר בתורשה." },
+  { t: "התאמה פיסיולוגית", d: "מנגנון פנימי בגוף — שתן מרוכז, הזעה." },
+  { t: "התאמה מורפולוגית", d: "מבנה/צורה — אוזניים גדולות, עלים שעירים." },
+  { t: "התאמה התנהגותית",  d: "פעולות — פעילות לילית, התחפרות בחול." },
+  { t: "סימביוזה",         d: "מינים שונים חיים בצמידות ותלויים אחד בשני (יכולה להיות ++ / +0 / +-)." },
+  { t: "הדדיות (++) מוטואליזם", d: "שני המינים מפיקים תועלת. לדוגמה: חזזית, חיידקי מעי, פרח ומאביקו." },
+  { t: "קומנסליזם (+0)",   d: "מין אחד נהנה, השני לא נהנה ולא ניזוק. לדוגמה: ציפור מקננת על עץ." },
+  { t: "טפילות (+-)",      d: "הטפיל נהנה, הפונדקאי ניזוק. הטפיל לא בהכרח הורג את הפונדקאי." },
+  { t: "תחרות",            d: "אינטראקציה על משאב משותף. תחרות בין-מינית = מינים שונים; תוך-מינית = אותו מין." }
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let curLevel = -1, curQs = [], curIdx = 0;
+let score = 0, lives = 3, streak = 0;
+let answered = false;
+let wrongs = [];
+let stars = {};   // levelIdx -> 0-3
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+function init() {
+  renderLevels();
+  renderGlossary();
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  LEVELS
+// ══════════════════════════════════════════════
+function renderLevels() {
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = '';
+
+  // Regular levels
+  LEVELS.forEach((lv, i) => {
+    const s = stars[i] || 0;
+    const starStr = '⭐'.repeat(s) + '☆'.repeat(3 - s);
+    const card = document.createElement('div');
+    card.className = 'level-card';
+    card.innerHTML = `<div class="level-emoji">${lv.emoji}</div>
+      <div class="level-title">${lv.title}</div>
+      <div class="level-stars">${s > 0 ? starStr : '☆☆☆'}</div>`;
+    card.onclick = () => startLevel(i);
+    grid.appendChild(card);
+  });
+
+  // Final challenge
+  const s = stars[99] || 0;
+  const fc = document.createElement('div');
+  fc.className = 'level-card final-card';
+  fc.innerHTML = `<div class="level-emoji">🏆</div>
+    <div class="level-title">אתגר סופי — כל הנושאים</div>
+    <div class="level-stars">${s > 0 ? '⭐'.repeat(s) + '☆'.repeat(3-s) : '☆☆☆'}</div>`;
+  fc.onclick = () => startFinal();
+  grid.appendChild(fc);
+}
+
+// ══════════════════════════════════════════════
+//  START GAME
+// ══════════════════════════════════════════════
+function prepareQs(rawQs) {
+  return rawQs.map(q => {
+    const objs = q.opts.map((o, i) => ({ t: o, correct: i === q.a }));
+    const sh = shuffle(objs);
+    return { ...q, sOpts: sh.map(o => o.t), sAns: sh.findIndex(o => o.correct) };
+  });
+}
+
+function startLevel(idx) {
+  curLevel = idx;
+  curQs = prepareQs(LEVELS[idx].qs);
+  beginGame();
+}
+
+function startFinal() {
+  curLevel = 99;
+  const all = LEVELS.flatMap(l => l.qs);
+  curQs = prepareQs(shuffle(all).slice(0, 12));
+  beginGame();
+}
+
+function beginGame() {
+  curIdx = 0; score = 0; lives = 3; streak = 0; answered = false; wrongs = [];
+  go('s-quiz');
+  renderQ();
+}
+
+// ══════════════════════════════════════════════
+//  RENDER QUESTION
+// ══════════════════════════════════════════════
+function renderQ() {
+  const q = curQs[curIdx];
+  const total = curQs.length;
+  const lv = curLevel === 99 ? { title: 'אתגר סופי 🏆' } : LEVELS[curLevel];
+
+  answered = false;
+
+  document.getElementById('l-badge').textContent  = lv.title;
+  document.getElementById('q-num').textContent    = `שאלה ${curIdx + 1} מתוך ${total}`;
+  document.getElementById('q-text').textContent   = q.q;
+  document.getElementById('lives-disp').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+  document.getElementById('score-disp').textContent  = `${score} נק׳`;
+  document.getElementById('streak-disp').textContent = streak >= 2 ? `🔥 ×${streak}` : '';
+  document.getElementById('prog').style.width     = (curIdx / total * 100) + '%';
+
+  // Options
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.sOpts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = opt;
+    b.onclick = () => pick(i);
+    opts.appendChild(b);
+  });
+
+  // Reset UI
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('hint-btn').disabled = false;
+  document.getElementById('hint-btn').textContent = '💡 רמז';
+  document.getElementById('hint-box').style.display = 'none';
+  document.getElementById('hint-box').textContent = '';
+}
+
+// ══════════════════════════════════════════════
+//  PICK ANSWER
+// ══════════════════════════════════════════════
+function pick(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q    = curQs[curIdx];
+  const ok   = idx === q.sAns;
+  const btns = document.querySelectorAll('.opt-btn');
+
+  btns.forEach(b => b.disabled = true);
+  btns[q.sAns].classList.add('correct');
+  if (!ok) btns[idx].classList.add('wrong');
+
+  if (ok) {
+    streak++;
+    const bonus = streak >= 3 ? 20 : streak >= 2 ? 15 : 10;
+    score += bonus;
+  } else {
+    lives--;
+    streak = 0;
+    wrongs.push({ q: q.q, got: q.sOpts[idx], ans: q.sOpts[q.sAns] });
+  }
+
+  document.getElementById('score-disp').textContent  = `${score} נק׳`;
+  document.getElementById('streak-disp').textContent = streak >= 2 ? `🔥 ×${streak}` : '';
+  document.getElementById('lives-disp').textContent  = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(3 - Math.max(0, lives));
+
+  const fb = document.getElementById('feedback');
+  if (ok) {
+    fb.className = 'feedback correct';
+    const msgs = ['מצוין! 🎉', 'כל הכבוד! ⭐', 'נכון מאוד! 🌟', 'פנטסטי! 🥳', 'בדיוק! 👏', 'סבבה! 🤩'];
+    fb.textContent = msgs[Math.floor(Math.random() * msgs.length)] + (streak >= 3 ? ` 🔥 רצף ×${streak}!` : '');
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = `❌ לא נכון. התשובה: "${q.sOpts[q.sAns]}"`;
+  }
+
+  if (lives <= 0) { setTimeout(() => endGame(), 1600); return; }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════
+//  NEXT
+// ══════════════════════════════════════════════
+function nextQ() {
+  curIdx++;
+  if (curIdx >= curQs.length) endGame();
+  else renderQ();
+}
+
+// ══════════════════════════════════════════════
+//  HINT
+// ══════════════════════════════════════════════
+function showHint() {
+  const q = curQs[curIdx];
+  const hb = document.getElementById('hint-box');
+  hb.textContent = '💡 ' + q.hint;
+  hb.style.display = 'block';
+  document.getElementById('hint-btn').disabled = true;
+  document.getElementById('hint-btn').textContent = '✓ נראה רמז';
+}
+
+// ══════════════════════════════════════════════
+//  END GAME
+// ══════════════════════════════════════════════
+function endGame() {
+  const total   = curQs.length;
+  const correct = total - wrongs.length;
+  const pct     = Math.round(correct / total * 100);
+
+  let s = 0;
+  if (pct >= 90) s = 3;
+  else if (pct >= 70) s = 2;
+  else if (pct >= 50) s = 1;
+
+  if (!stars[curLevel] || s > stars[curLevel]) stars[curLevel] = s;
+
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '😊' : '💪';
+  const msg   = pct >= 90 ? 'מדהים! אתה/את שולט/ת בחומר!'
+              : pct >= 70 ? 'כל הכבוד! עוד קצת ואתה/את שם!'
+              : pct >= 50 ? 'לא רע! כדאי לחזור על החומר.'
+              : 'נסה/י שוב — אתה/את יכול/ה!';
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-pct').textContent   = pct + '%';
+  document.getElementById('res-stars').textContent = '⭐'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('res-msg').textContent   = `${correct} מתוך ${total} נכון · ${msg}`;
+
+  // Wrongs list
+  const wt = document.getElementById('wrongs-title');
+  const wl = document.getElementById('wrongs-list');
+  wl.innerHTML = '';
+  if (wrongs.length > 0) {
+    wt.style.display = 'block';
+    wrongs.forEach(w => {
+      const d = document.createElement('div');
+      d.className = 'wrong-item';
+      d.innerHTML = `<div class="wq">${w.q}</div>
+        <div class="wa">❌ ענית: ${w.got}</div>
+        <div class="wc">✅ נכון: ${w.ans}</div>`;
+      wl.appendChild(d);
+    });
+  } else {
+    wt.style.display = 'none';
+  }
+
+  if (pct >= 90) confetti();
+  renderLevels();
+  go('s-result');
+}
+
+function retry() { curLevel === 99 ? startFinal() : startLevel(curLevel); }
+
+// ══════════════════════════════════════════════
+//  GLOSSARY
+// ══════════════════════════════════════════════
+function renderGlossary() {
+  const el = document.getElementById('gloss-list');
+  el.innerHTML = '';
+  GLOSSARY.forEach(g => {
+    const c = document.createElement('div');
+    c.className = 'gloss-card';
+    c.innerHTML = `<div class="gloss-term">${g.t}</div><div class="gloss-def">${g.d}</div>`;
+    el.appendChild(c);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════════════
+function confetti() {
+  const cols = ['#2d7d46','#ffd166','#ef8c00','#4361ee','#e63946','#52b788','#ff6b9d'];
+  for (let i = 0; i < 50; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'conf';
+      const size = 7 + Math.random() * 8;
+      p.style.cssText = `
+        left:${Math.random()*100}vw; top:-20px;
+        width:${size}px; height:${size}px;
+        background:${cols[Math.floor(Math.random()*cols.length)]};
+        border-radius:${Math.random()>.5?'50%':'3px'};
+        animation-duration:${2.2+Math.random()*2}s;
+        animation-delay:${Math.random()*.6}s;
+      `;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 5000);
+    }, i * 40);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  GO
+// ══════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>מסע האקולוג 🌍</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --shadow: 0 4px 20px rgba(0,0,0,0.13);
+      --radius: 20px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    /* ── Generic screen ── */
+    .screen {
+      display: none; flex-direction: column; align-items: center;
+      width: 100%; max-width: 500px; min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .screen.active { display: flex; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: block; width: 100%; max-width: 340px;
+      padding: 15px 20px; border-radius: 16px; border: none;
+      font-size: 1.05rem; font-family: inherit; font-weight: 700;
+      cursor: pointer; transition: all .18s; text-align: center;
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #f9c74f, #f8961e);
+      color: #1a1a2e;
+      box-shadow: 0 0 20px rgba(249,199,79,.5);
+    }
+    .btn-glow:active { transform: scale(.97); }
+    .btn-outline {
+      background: transparent; color: #f9c74f;
+      border: 2px solid #f9c74f; margin-top: 10px;
+    }
+    .btn-outline:active { background: rgba(249,199,79,.15); }
+    .btn-next {
+      background: linear-gradient(135deg, #43aa8b, #2d7d46);
+      color: #fff; margin-top: 14px;
+      box-shadow: 0 0 16px rgba(67,170,139,.4);
+    }
+    .btn-retry {
+      background: linear-gradient(135deg, #f4845f, #e63946);
+      color: #fff; margin-top: 14px;
+    }
+
+    /* ── WELCOME ── */
+    .w-stars { font-size: 2rem; letter-spacing: 6px; margin-bottom: 4px; }
+    .w-title { font-size: 2.4rem; font-weight: 900; color: #f9c74f; text-align: center; line-height: 1.2; }
+    .w-sub   { font-size: .9rem; color: #aaa; text-align: center; margin: 10px 0 28px; }
+    .w-hero  { font-size: 90px; margin: 28px 0 16px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    /* ── MAP ── */
+    .map-title { font-size: 1.2rem; font-weight: 700; color: #f9c74f; margin: 16px 0 6px; text-align: center; }
+    .map-sub   { font-size: .8rem; color: #aaa; margin-bottom: 18px; text-align: center; }
+    .chapter-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .chapter-btn {
+      width: 100%; padding: 16px 18px; border-radius: 18px; border: none;
+      font-family: inherit; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 1rem; font-weight: 700;
+    }
+    .chapter-btn:active { transform: scale(.97); }
+    .chapter-btn.locked { opacity: .4; cursor: not-allowed; }
+    .ch-emoji { font-size: 2rem; flex-shrink: 0; }
+    .ch-info  { text-align: right; flex: 1; }
+    .ch-name  { font-size: 1rem; font-weight: 700; }
+    .ch-stars { font-size: .8rem; margin-top: 2px; }
+    .ch-lock  { font-size: 1.2rem; }
+
+    /* ── CHAPTER INTRO ── */
+    .ci-wrap {
+      width: 100%; border-radius: var(--radius); padding: 24px 20px;
+      text-align: center; margin-bottom: 16px;
+    }
+    .ci-emoji { font-size: 80px; margin-bottom: 12px; }
+    .ci-title { font-size: 1.6rem; font-weight: 900; margin-bottom: 10px; }
+    .ci-story { font-size: .95rem; line-height: 1.7; color: rgba(255,255,255,.9); }
+    .ci-tip {
+      font-size: .78rem; color: rgba(255,255,255,.6);
+      margin-top: 14px; font-style: italic;
+    }
+
+    /* ── HUD ── */
+    .hud {
+      width: 100%; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 10px; padding: 10px 14px;
+      background: rgba(255,255,255,.07); border-radius: 14px;
+    }
+    .hud-hp   { font-size: 1.1rem; letter-spacing: 2px; }
+    .hud-mid  { font-size: .82rem; color: #aaa; text-align: center; }
+    .hud-pts  { font-size: .95rem; font-weight: 700; color: #f9c74f; }
+
+    .prog-wrap { width: 100%; height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; margin-bottom: 14px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+    /* ── SCENE ── */
+    .scene-loc {
+      font-size: .75rem; color: rgba(255,255,255,.55);
+      background: rgba(255,255,255,.08); padding: 4px 12px;
+      border-radius: 20px; margin-bottom: 12px; align-self: flex-start;
+    }
+    .scene-card {
+      width: 100%; border-radius: var(--radius); padding: 20px 18px;
+      margin-bottom: 14px; line-height: 1.7; font-size: .97rem;
+    }
+    .scene-owl {
+      font-size: 1.5rem; margin-bottom: 6px;
+    }
+    .scene-text { color: rgba(255,255,255,.92); }
+
+    .choices { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+    .choice-btn {
+      width: 100%; padding: 13px 16px;
+      border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.07); text-align: right;
+      font-size: .92rem; font-family: inherit; color: #fff;
+      cursor: pointer; transition: all .15s; line-height: 1.4;
+    }
+    .choice-btn:not(:disabled):active { border-color: #f9c74f; background: rgba(249,199,79,.12); }
+    .choice-btn.correct { border-color: #43aa8b; background: rgba(67,170,139,.2); }
+    .choice-btn.wrong   { border-color: #e63946; background: rgba(230,57,70,.2); }
+    .choice-btn:disabled { cursor: default; }
+
+    /* ── FEEDBACK ── */
+    .fb-card {
+      width: 100%; border-radius: var(--radius); padding: 18px 18px;
+      margin: 10px 0; line-height: 1.6; font-size: .92rem;
+    }
+    .fb-card.ok   { background: rgba(67,170,139,.2); border: 1px solid #43aa8b; }
+    .fb-card.fail { background: rgba(230,57,70,.2);  border: 1px solid #e63946; }
+    .fb-head { font-size: 1.1rem; font-weight: 900; margin-bottom: 6px; }
+    .fb-narrative { font-style: italic; color: rgba(255,255,255,.8); margin-bottom: 8px; }
+    .fb-explain   { font-size: .87rem; color: rgba(255,255,255,.75); }
+
+    /* ── CHAPTER END ── */
+    .ce-emoji { font-size: 80px; margin: 24px 0 14px; }
+    .ce-title { font-size: 1.5rem; font-weight: 900; color: #f9c74f; text-align: center; }
+    .ce-score { font-size: 2.5rem; font-weight: 800; text-align: center; margin: 8px 0; }
+    .ce-stars { font-size: 2.2rem; margin-bottom: 12px; }
+    .ce-msg   { font-size: .92rem; color: #ccc; text-align: center; margin-bottom: 20px; line-height: 1.6; }
+
+    /* ── FINAL ── */
+    .final-crown  { font-size: 80px; margin: 24px 0 10px; animation: float 3s ease-in-out infinite; }
+    .final-rank   { font-size: 1.3rem; font-weight: 900; color: #f9c74f; text-align: center; margin-bottom: 6px; }
+    .final-score  { font-size: 3rem; font-weight: 900; text-align: center; }
+    .final-stars  { font-size: 2rem; text-align: center; margin: 6px 0 16px; }
+    .final-story  { font-size: .9rem; color: #ccc; text-align: center; line-height: 1.7; max-width: 340px; margin-bottom: 20px; }
+
+    /* ── Scroll helper ── */
+    .scroll-top { width: 100%; overflow-y: auto; }
+
+    /* ── Confetti ── */
+    @keyframes fall { 0%{transform:translateY(-60px) rotate(0);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:0} }
+    .conf { position:fixed; z-index:999; animation: fall linear forwards; border-radius:2px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ WELCOME ═══════════ -->
+<div id="s-welcome" class="screen active">
+  <div class="w-stars">⭐⭐⭐</div>
+  <div class="w-title">מסע<br>האקולוג</div>
+  <div class="w-sub">הרפתקה אקולוגית לכיתה יא</div>
+  <div class="w-hero">🧑‍🔬</div>
+  <p style="font-size:.88rem;color:#ccc;text-align:center;margin-bottom:26px;line-height:1.7;max-width:300px">
+    ינשוף חכם בחר אותך לצאת למסע.<br>
+    תחנות שונות — מדבר, ים, יער ושדה.<br>
+    בכל מקום תתקל ביצורים ובשאלות.<br>
+    ענה נכון — ותתקדם!
+  </p>
+  <button class="btn btn-glow" onclick="go('s-map')">🌍 צא למסע!</button>
+  <button class="btn btn-outline" onclick="alert('לחצו על תחנה במפה → קראו את הסיפור → בחרו תשובה נכונה → אספו מטבעות! ❤️ יש 3 לבבות — כל טעות עולה לב אחד.')" style="font-size:.8rem;padding:10px;max-width:200px;margin-top:16px">ℹ️ איך משחקים?</button>
+  <p style="margin-top:auto;font-size:.75rem;color:#555;text-align:center;padding-top:30px">💪 בהצלחה — אנחנו איתכם ❤️</p>
+</div>
+
+<!-- ═══════════ MAP ═══════════ -->
+<div id="s-map" class="screen">
+  <div class="map-title">🗺️ בחר תחנה</div>
+  <div class="map-sub">השלם תחנות לפי הסדר</div>
+  <div class="chapter-list" id="chapter-list"></div>
+</div>
+
+<!-- ═══════════ CHAPTER INTRO ═══════════ -->
+<div id="s-intro" class="screen">
+  <div class="ci-wrap" id="ci-wrap">
+    <div class="ci-emoji" id="ci-emoji">🏜️</div>
+    <div class="ci-title" id="ci-title">פרק 1</div>
+    <div class="ci-story" id="ci-story">סיפור...</div>
+    <div class="ci-tip" id="ci-tip"></div>
+  </div>
+  <button class="btn btn-glow" onclick="startChapter()">🚀 יאללה, נצא!</button>
+  <button class="btn btn-outline" onclick="go('s-map')" style="margin-top:10px">← חזרה למפה</button>
+</div>
+
+<!-- ═══════════ SCENE ═══════════ -->
+<div id="s-scene" class="screen">
+  <div class="hud">
+    <div class="hud-hp"  id="hud-hp">❤️❤️❤️</div>
+    <div class="hud-mid" id="hud-mid">שאלה 1/4</div>
+    <div class="hud-pts" id="hud-pts">0 🪙</div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+  <div class="scene-loc" id="scene-loc">📍 מדבר הנגב</div>
+
+  <div class="scene-card" id="scene-card">
+    <div class="scene-owl">🦉 הינשוף אומר:</div>
+    <div class="scene-text" id="scene-text">...</div>
+  </div>
+
+  <div class="choices" id="choices"></div>
+  <div class="fb-card" id="fb-card" style="display:none">
+    <div class="fb-head"      id="fb-head"></div>
+    <div class="fb-narrative" id="fb-narrative"></div>
+    <div class="fb-explain"   id="fb-explain"></div>
+  </div>
+  <button class="btn btn-next"  id="btn-next"  onclick="nextScene()" style="display:none">המשך ←</button>
+  <button class="btn btn-retry" id="btn-retry" onclick="retryScene()" style="display:none">נסה שוב 🔄</button>
+</div>
+
+<!-- ═══════════ CHAPTER END ═══════════ -->
+<div id="s-chapter-end" class="screen">
+  <div class="ce-emoji" id="ce-emoji">🎉</div>
+  <div class="ce-title" id="ce-title">פרק הושלם!</div>
+  <div class="ce-score" id="ce-score">0 🪙</div>
+  <div class="ce-stars" id="ce-stars">☆☆☆</div>
+  <div class="ce-msg"   id="ce-msg"></div>
+  <button class="btn btn-glow"    id="btn-next-chapter" onclick="nextChapter()" style="max-width:280px">הפרק הבא ←</button>
+  <button class="btn btn-outline" onclick="go('s-map')" style="max-width:280px;margin-top:10px">← חזרה למפה</button>
+</div>
+
+<!-- ═══════════ FINAL ═══════════ -->
+<div id="s-final" class="screen">
+  <div class="final-crown" id="final-crown">🏆</div>
+  <div class="final-rank"  id="final-rank">אקולוג בכיר</div>
+  <div class="final-score" id="final-score">0 🪙</div>
+  <div class="final-stars" id="final-stars">⭐⭐⭐</div>
+  <div class="final-story" id="final-story"></div>
+  <button class="btn btn-glow"    onclick="resetGame()" style="max-width:280px">🔁 משחק חדש</button>
+  <button class="btn btn-outline" onclick="go('s-map')" style="max-width:280px;margin-top:10px">🗺️ מפה</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  CHAPTERS DATA
+// ══════════════════════════════════════════════════════════
+const CHAPTERS = [
+  {
+    title: "מדבר הנגב",
+    emoji: "🏜️",
+    color: ["#e67e22","#d35400"],
+    bg: "rgba(230,126,34,.15)",
+    loc: "📍 מדבר הנגב",
+    intro: `קיבלת הודעה חריגה מינשוף מדברי זקן: "ביקום האקולוגי משהו מופר — עזרתך דרושה."
+אתה/את נוחת/ת בנגב. השמש לוהטת, החול אדמדם. המסע מתחיל...`,
+    tip: "נושאים: התאמות, ויסות חום",
+    scenes: [
+      { text: `שועל מדברי קטן מציץ אליך מאחורי סלע. אוזניו ענקיות — כמעט כגודל ראשו. מדוע?`,
+        choices: [
+          { t: "כדי לשמוע טורפים מרחוק", ok: false, narrative: "הינשוף מנענע בראש. לא זו הסיבה העיקרית..." },
+          { t: "התאמה מורפולוגית — פליטת חום עודף", ok: true,  narrative: "הינשוף מנפנף בכנפיו בשביעות רצון! 🎉" },
+          { t: "הוא גדל בשבי ולא התפתח נכון", ok: false, narrative: "לא, זו תכונה מוטבעת בגנים — לא תוצאה של שבי." },
+          { t: "כדי להפחיד טורפים", ok: false, narrative: "אוזניים ענקיות מפחידות? ממש לא..." }
+        ],
+        explain: "האוזניים הגדולות של השועל הן התאמה מורפולוגית — מאפשרות פליטת חום רב ושרידה בסביבה חמה. נובעת ממוטציה שעברה בתורשה."
+      },
+      { text: `לטאה ירוקה שוכבת על סלע בשמש. פתאום עולה ענן שמסתיר את השמש. הלטאה מתחילה לנוע לאט מאוד. מדוע?`,
+        choices: [
+          { t: "כי היא מפחדת מהצל", ok: false, narrative: "לטאות לא פוחדות מצל..." },
+          { t: "כי היא הומאותרמית", ok: false, narrative: "רגע — הומאותרמיים שומרים על חום קבוע. לטאה היא...?" },
+          { t: "כי היא פויקילותרמית — תלויה בחום הסביבה", ok: true, narrative: "הינשוף מריע! 🦉 נכון לחלוטין!" },
+          { t: "כי היא ישנה", ok: false, narrative: "לא, זה לא שינה — זה תהליך פיזיולוגי." }
+        ],
+        explain: "הלטאה היא פויקילותרמית — אין לה מנגנון פיזיולוגי לשמירה על טמפרטורת גוף קבועה. כשהסביבה מתקררת — גופה מתקרר ופעילותה פוחתת."
+      },
+      { text: `מצאת חולד (מכרסם מדברי) שלא שתה מים כבר שבועות. הוא שורד! כיצד?`,
+        choices: [
+          { t: "אוגר מים בדבשת", ok: false, narrative: "גמלים אוגרים שומן בדבשת — לא חולדים." },
+          { t: "מייצר שתן מרוכז מאוד — התאמה פיסיולוגית", ok: true, narrative: "פנטסטי! 🧬 הינשוף מציין אותך בכוכב זהב!" },
+          { t: "שותה טל לילי", ok: false, narrative: "טל לא מספיק לשרידות ארוכת טווח." },
+          { t: "לא שורד — זה בלתי אפשרי", ok: false, narrative: "הטבע מפתיע! יש פתרון פיזיולוגי מרהיב." }
+        ],
+        explain: "החולד המדברי מייצר שתן מרוכז מאוד — תהליך בכליות שחוסך במים. זוהי התאמה פיסיולוגית. מנגנון פנימי בגוף שנוצר כתוצאה ממוטציה שהועילה לשרידה."
+      },
+      { text: `ראית חיפושית שמתחפרת בחול בשעות הצהריים הלוהטות ויוצאת בלילה. מה סוג ההתאמה?`,
+        choices: [
+          { t: "התאמה מורפולוגית", ok: false, narrative: "מורפולוגית = מבנה. האם להתחפר זה מבנה?" },
+          { t: "התאמה פיסיולוגית", ok: false, narrative: "פיסיולוגית = מנגנון פנימי. האם פעילות לילית זה מנגנון פנימי?" },
+          { t: "התאמה התנהגותית", ok: true, narrative: "כן! 🕷️ הינשוף מוחא כפיים!" },
+          { t: "אינה התאמה כלל", ok: false, narrative: "כן זו התאמה — ומי שהתחפר שרד!" }
+        ],
+        explain: "פעילות לילית והתחפרות בחול הן התאמות התנהגותיות — פעולות שהאורגניזם עושה. הן עברו בתורשה כי הפרטים שנהגו כך שרדו יותר."
+      }
+    ]
+  },
+
+  {
+    title: "חוף הים התיכון",
+    emoji: "🌊",
+    color: ["#1971c2","#1864ab"],
+    bg: "rgba(25,113,194,.15)",
+    loc: "📍 חוף הים התיכון",
+    intro: `הינשוף מוביל אותך אל קו החוף הכחול.
+"כאן — שרשראות מזון עתיקות בסכנה," הוא לוחש.
+צלול/י עמוק — גלה/י את הסודות שתחת הגלים!`,
+    tip: "נושאים: שרשרת מזון, מארג מזון, פירמידת ביומסה, אוטו/הטרוטרופים",
+    scenes: [
+      { text: `בצלילה ראית: אצות ▶ דגיגים קטנים ▶ דג גדול ▶ דולפין. מה זה?`,
+        choices: [
+          { t: "מארג מזון", ok: false, narrative: "מארג = כמה שרשראות שלובות. כאן יש רצף ישיר אחד." },
+          { t: "שרשרת מזון", ok: true, narrative: "בדיוק! 🐬 הדולפין מתנפץ בשמחה!" },
+          { t: "פירמידת ביומסה", ok: false, narrative: "פירמידה מתארת כמויות — לא רצף אכילה." },
+          { t: "קומנסליזם", ok: false, narrative: "קומנסליזם הוא יחסי גומלין, לא שרשרת מזון." }
+        ],
+        explain: "שרשרת מזון: יצרן (אצות) ▶ צרכן ראשוני (דגיגים) ▶ שניוני (דג גדול) ▶ שלישוני (דולפין). החץ מראה לאן זורמת האנרגיה."
+      },
+      { text: `ראית דג שאוכל גם שרימפס, גם תולעים, גם אצות. מה זה מגלה?`,
+        choices: [
+          { t: "שרשרת מזון פשוטה", ok: false, narrative: "שרשרת = רצף ישיר. כאן הדג ניזון ממספר מקורות." },
+          { t: "מארג מזון", ok: true, narrative: "הינשוף מנצנץ! 🌟 מארג = כמה שרשראות שלובות!" },
+          { t: "פירמידת ביומסה", ok: false, narrative: "פירמידה = כמויות, לא מגוון מקורות מזון." },
+          { t: "סימביוזה", ok: false, narrative: "סימביוזה = מינים שחיים יחד בצמידות — לא אכילה ממספר מקורות." }
+        ],
+        explain: "כשאורגניזם ניזון ממספר מקורות — זהו חלק ממארג מזון. מארג מזון = שרשראות רבות שלובות. זה מקנה יציבות: אם מין אחד נעלם, יש תחליפים."
+      },
+      { text: `מדוע יש הרבה יותר אצות בים מאשר דולפינים?`,
+        choices: [
+          { t: "כי דולפינים רצים מהר ולא נלכדים", ok: false, narrative: "לא לזה הכוונה..." },
+          { t: "כי ביומסה פוחתת בכל מעבר ברמת הזנה", ok: true, narrative: "מצוין מאוד! 🎯 הינשוף מנגן בחליל!" },
+          { t: "כי אצות מתרבות מהר יותר בלבד", ok: false, narrative: "זה נכון חלקית, אבל הסיבה העמוקה היא אובדן אנרגיה." },
+          { t: "כי דולפינים עוזבים לים אחר", ok: false, narrative: "..." }
+        ],
+        explain: "בכל מעבר בין רמות הזנה: חלק מהיצורים מתים, חלק מהחומרים מופרש כפסולת, וחלק גדול מהאנרגיה נפלט כחום בנשימה. לכן הביומסה פוחתת ככל שעולים בפירמידה."
+      },
+      { text: `האצות בים מייצרות חמצן וגלוקוז מפחמן דו-חמצני ואור. הן הן...`,
+        choices: [
+          { t: "הטרוטרופים", ok: false, narrative: "הטרוטרופים מקבלים מזון מבחוץ — האצות מייצרות לעצמן!" },
+          { t: "מפרקים", ok: false, narrative: "מפרקים = חיידקים ופטריות שמפרקים חומרים." },
+          { t: "אוטוטרופים", ok: true, narrative: "כן! 🌿 אוטוטרופים = מייצרים בעצמם!" },
+          { t: "צרכנים ראשוניים", ok: false, narrative: "צרכנים אוכלים אחרים — אצות מייצרות!" }
+        ],
+        explain: "האצות הן אוטוטרופים: מייצרות חומר אורגני (גלוקוז) מחומרים אנאורגניים באמצעות פוטוסינתזה. שלוש חשיבויותיהן: מקור חומר אורגני, מקור חמצן, ויסות CO₂."
+      },
+      { text: `מצאת דג שניזון רק מבעלי חיים — לא מייצר מזון בעצמו. הוא...`,
+        choices: [
+          { t: "אוטוטרוף", ok: false, narrative: "אוטוטרוף מייצר לעצמו. הדג הזה לא." },
+          { t: "הטרוטרוף", ok: true, narrative: "נכון! 🐟 הינשוף מנפנף בשמחה!" },
+          { t: "מפרק", ok: false, narrative: "מפרקים = חיידקים ופטריות. לא דגים." },
+          { t: "יצרן", ok: false, narrative: "יצרן = מייצר חומר אורגני בפוטוסינתזה." }
+        ],
+        explain: "הטרוטרופים חייבים לקבל חומר אורגני מוכן ממקור חיצוני — הם אינם מסוגלים לייצר אותו בעצמם. כל בעלי החיים הם הטרוטרופים."
+      }
+    ]
+  },
+
+  {
+    title: "יער הכרמל",
+    emoji: "🌲",
+    color: ["#2d7d46","#1b5e20"],
+    bg: "rgba(45,125,70,.15)",
+    loc: "📍 יער הכרמל",
+    intro: `הינשוף מביא אותך ליערות הכרמל הירוקים.
+"כאן — רשתות יחסים עתיקות," הוא אומר ברטט.
+"מי מרוויח? מי ניזוק? גלה/י את האמת!"`,
+    tip: "נושאים: סימביוזה, הדדיות, קומנסליזם, טפילות, תחרות",
+    scenes: [
+      { text: `ציפור שחרחרה בונה קן על ענף אלון ענק. האלון לא מושפע כלל. מה היחסים?`,
+        choices: [
+          { t: "הדדיות (++) — שניהם נהנים", ok: false, narrative: "שניהם? האלון לא נהנה ולא ניזוק..." },
+          { t: "טפילות (+-) — הציפור טפיל", ok: false, narrative: "טפיל גורם נזק לפונדקאי. האלון ניזוק?" },
+          { t: "קומנסליזם (+0)", ok: true, narrative: "מצוין! 🐦 הינשוף מריא לגובה מרוב שמחה!" },
+          { t: "תחרות (--)", ok: false, narrative: "תחרות = שניהם נאבקים על משאב. זה לא המצב כאן." }
+        ],
+        explain: "קומנסליזם (+0): הציפור נהנית (מקבלת קן), האלון לא נהנה ולא ניזוק. סימון +0 = אחד מרוויח, השני ניטרלי."
+      },
+      { text: `על גזע עץ גדול ראית חזזית אפורה — שותפות של אצה ופטרייה. מה יחסיהם?`,
+        choices: [
+          { t: "טפילות (+-)", ok: false, narrative: "טפילות = אחד ניזוק. פה שניהם תלויים זה בזה לחיים." },
+          { t: "קומנסליזם (+0)", ok: false, narrative: "קומנסליזם = אחד ניטרלי. כאן שניהם פעילים." },
+          { t: "הדדיות (++) מוטואליזם", ok: true, narrative: "יאי! 🍄 הינשוף מרקד בין הענפים!" },
+          { t: "תחרות (--)", ok: false, narrative: "לא, הם משתפים פעולה — לא מתחרים." }
+        ],
+        explain: "הדדיות (++): האצה מייצרת חומר אורגני בפוטוסינתזה, הפטרייה מספקת מים ומינרלים ומגינה. שניהם מרוויחים — זוהי מוטואליזם קלאסי."
+      },
+      { text: `פטרייה גדלה על שורשי עץ אורן, שואבת ממנו מזון. עץ האורן נחלש ונגדע. זה...`,
+        choices: [
+          { t: "הדדיות (++)", ok: false, narrative: "הדדיות = שניהם מרוויחים. האורן ניזוק!" },
+          { t: "קומנסליזם (+0)", ok: false, narrative: "קומנסליזם = אחד ניטרלי. האורן ניזוק!" },
+          { t: "טפילות (+-)", ok: true, narrative: "נכון לגמרי! 🍄 הינשוף מטה ראשו בהוקרה." },
+          { t: "סימביוזה ניטרלית", ok: false, narrative: "סימביוזה ניטרלית = קומנסליזם. אבל כאן יש נזק!" }
+        ],
+        explain: "טפילות (+-): הפטרייה = טפיל (+), עץ האורן = פונדקאי (-). שים לב: הטפיל לא בהכרח הורג את הפונדקאי מיד — הוא מנצל אותו לאורך זמן."
+      },
+      { text: `שני מיני צמחים גדלים זה לצד זה. שניהם צריכים את אותו האור. בסוף אחד דוחק את השני. זה...`,
+        choices: [
+          { t: "סימביוזה", ok: false, narrative: "סימביוזה = חיים בצמידות. כאן הם יריבים!" },
+          { t: "תחרות בין-מינית עם דחיקה תחרותית", ok: true, narrative: "מושלם! 🌿 הינשוף מנפנף בנחת." },
+          { t: "תחרות תוך-מינית", ok: false, narrative: "תוך-מינית = אותו מין. כאן שני מינים שונים." },
+          { t: "טפילות", ok: false, narrative: "טפילות = תלות ישירה. כאן התחרות על משאב." }
+        ],
+        explain: "תחרות בין-מינית = בין פרטים ממינים שונים על משאב משותף (כאן: אור). כשמין אחד מנצח — המין המותאם פחות נדחק. זוהי דחיקה תחרותית."
+      },
+      { text: `שתי ציפורים מאותו המין נאבקות על אותו עץ קינון. זה...`,
+        choices: [
+          { t: "תחרות בין-מינית", ok: false, narrative: "בין-מינית = מינים שונים. שתי ציפורים מאותו מין?" },
+          { t: "תחרות תוך-מינית", ok: true, narrative: "כן! 🐦🐦 הינשוף מציין אותך!" },
+          { t: "הדדיות", ok: false, narrative: "הדדיות = שניהם נהנים. כאן הם יריבים." },
+          { t: "קומנסליזם", ok: false, narrative: "קומנסליזם = אחד ניטרלי. כאן שניהם נאבקים." }
+        ],
+        explain: "תחרות תוך-מינית = בין פרטים מאותו מין. לעיתים קשה יותר מבין-מינית כי הצרכים זהים לחלוטין."
+      }
+    ]
+  },
+
+  {
+    title: "עמק יזרעאל",
+    emoji: "🌾",
+    color: ["#b5a000","#8d7a00"],
+    bg: "rgba(181,160,0,.15)",
+    loc: "📍 עמק יזרעאל",
+    intro: `"כמעט הגעת/ת לסוף המסע," לוחש הינשוף.
+"עמק יזרעאל — כאן כל המושגים נפגשים."
+תחנה אחרונה לפני קבלת תואר האקולוג!`,
+    tip: "נושאים: כל המושגים — מיקס",
+    scenes: [
+      { text: `בשדה חיטה: חיטה ▶ עכבר שדה ▶ נחש ▶ עיט. מה תפקיד החיטה בשרשרת?`,
+        choices: [
+          { t: "צרכן ראשוני", ok: false, narrative: "צרכן = אוכל אחרים. חיטה מייצרת!" },
+          { t: "יצרן (אוטוטרוף)", ok: true, narrative: "מצוין! 🌾 הינשוף נח על שיבולת חיטה ומחייך." },
+          { t: "מפרק", ok: false, narrative: "מפרק = חיידק/פטרייה שמפרק חומרים אורגניים." },
+          { t: "טורף-על", ok: false, narrative: "טורף-על = בראש השרשרת. החיטה בתחתית." }
+        ],
+        explain: "החיטה היא יצרן — אוטוטרוף שמייצר חומר אורגני בפוטוסינתזה. היא הבסיס של השרשרת. בלעדיה — אין עכבר, נחש ועיט."
+      },
+      { text: `חיידקים בקרקע מפרקים גופות של בעלי חיים ומחזירים חומרים לאדמה. מה תפקידם?`,
+        choices: [
+          { t: "צרכנים שניוניים", ok: false, narrative: "צרכנים שניוניים = טורפים. חיידקים מפרקים." },
+          { t: "יצרנים", ok: false, narrative: "יצרנים = פוטוסינתזה. חיידקים לא עושים זאת." },
+          { t: "מפרקים — ממחזרים חומרים אורגניים לאנאורגניים", ok: true, narrative: "מושלם! ♻️ הינשוף מרים אגודל!" },
+          { t: "טפילים", ok: false, narrative: "טפיל חי על פונדקאי חי. חיידקי קרקע מפרקים חומר מת." }
+        ],
+        explain: "מפרקים (חיידקים ופטריות): מפרישים אנזימים החוצה, מפרקים חומרים אורגניים לאנאורגניים. תוצרים חוזרים לקרקע ומנוצלים שוב על ידי הצמחים. תפקיד קריטי במחזור החומרים!"
+      },
+      { text: `ינשוף מדברי פעיל בלילה, ישן ביום. בעל פרווה בצבע חול. מה כל ההתאמות האלה?`,
+        choices: [
+          { t: "פעיל בלילה = התנהגותית | פרווה חומה = מורפולוגית", ok: true, narrative: "מושלם! 🦉 הינשוף בעצמו מפרפר מגאווה!" },
+          { t: "שתיהן מורפולוגיות", ok: false, narrative: "פעיל בלילה — זו פעולה. מה סוגה?" },
+          { t: "שתיהן התנהגותיות", ok: false, narrative: "פרווה חומה — זה מבנה. מה סוגו?" },
+          { t: "שתיהן פיסיולוגיות", ok: false, narrative: "פיסיולוגית = מנגנון פנימי. פרווה ופעילות לא כאלה." }
+        ],
+        explain: "פעיל בלילה = התאמה התנהגותית (פעולה). פרווה בצבע חול = התאמה מורפולוגית (מבנה/צורה). שתיהן נובעות ממוטציות שהועילו לשרידה ועברו בתורשה."
+      },
+      { text: `שועל וזאב חיים באותו בית גידול ואוכלים אותם ארנבות. מה יחסיהם?`,
+        choices: [
+          { t: "סימביוזה", ok: false, narrative: "סימביוזה = מינים חיים בצמידות ותלויים זה בזה. כאן?" },
+          { t: "תחרות בין-מינית", ok: true, narrative: "כן! 🦊🐺 הינשוף מוחא כפיים!" },
+          { t: "תחרות תוך-מינית", ok: false, narrative: "תוך-מינית = אותו מין. שועל וזאב הם מינים שונים." },
+          { t: "הדדיות", ok: false, narrative: "הדדיות = שניהם מרוויחים. כאן הם מתחרים." }
+        ],
+        explain: "תחרות בין-מינית: שועל וזאב הם מינים שונים המתחרים על אותו משאב (ארנבות). עלולה להסתיים בדחיקה תחרותית של המין הפחות מותאם."
+      },
+      { text: `מה ההבדל בין מערכת אקולוגית לחברה אקולוגית?`,
+        choices: [
+          { t: "אין הבדל — מושגים נרדפים", ok: false, narrative: "לא בדיוק! לכל מושג הגדרה שונה." },
+          { t: "חברה = יצורים חיים בלבד; מערכת = חיים + תנאי סביבה", ok: true, narrative: "מעולה! 🌍 הינשוף מנצנץ בשמחה!" },
+          { t: "מערכת = יצורים חיים בלבד; חברה = הכל", ok: false, narrative: "הפוך! בדוק/י שוב." },
+          { t: "חברה = מערכת + אקלים בלבד", ok: false, narrative: "לא מדויק. מה כולל כל מושג?" }
+        ],
+        explain: "חברה = המרכיב הביוטי בלבד (אוסף המינים). מערכת אקולוגית = חברה + המרכיבים האביוטיים (תנאי סביבה, משאבים). מערכת אקולוגית כוללת את החברה + הרבה יותר."
+      }
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let curChapter  = -1;
+let curScene    = 0;
+let hp          = 3;
+let coins       = 0;
+let totalCoins  = 0;
+let chapterDone = {};   // chapterId -> stars
+let chapterCoins= {};   // chapterId -> coins
+let sceneAnswered = false;
+
+// ══════════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 's-map') renderMap();
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+// ══════════════════════════════════════════════════════════
+//  MAP
+// ══════════════════════════════════════════════════════════
+function renderMap() {
+  const el = document.getElementById('chapter-list');
+  el.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    const unlocked = i === 0 || chapterDone[i - 1] !== undefined;
+    const s = chapterDone[i] !== undefined ? chapterDone[i] : -1;
+    const starStr = s >= 0 ? '⭐'.repeat(s) + '☆'.repeat(3 - s) : '☆☆☆';
+
+    const btn = document.createElement('button');
+    btn.className = 'chapter-btn' + (unlocked ? '' : ' locked');
+    btn.style.background = unlocked
+      ? `linear-gradient(135deg, ${ch.color[0]}, ${ch.color[1]})`
+      : 'rgba(255,255,255,.05)';
+    btn.innerHTML = `
+      <div class="ch-emoji">${ch.emoji}</div>
+      <div class="ch-info">
+        <div class="ch-name">${ch.title}</div>
+        <div class="ch-stars">${starStr} ${chapterCoins[i] ? '· ' + chapterCoins[i] + ' 🪙' : ''}</div>
+      </div>
+      <div class="ch-lock">${unlocked ? '▶' : '🔒'}</div>
+    `;
+    if (unlocked) btn.onclick = () => openChapter(i);
+    el.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHAPTER INTRO
+// ══════════════════════════════════════════════════════════
+function openChapter(idx) {
+  curChapter = idx;
+  const ch = CHAPTERS[idx];
+  const wrap = document.getElementById('ci-wrap');
+  wrap.style.background = ch.bg;
+  wrap.style.border = `1px solid ${ch.color[0]}55`;
+  document.getElementById('ci-emoji').textContent  = ch.emoji;
+  document.getElementById('ci-title').textContent  = ch.title;
+  document.getElementById('ci-title').style.color  = ch.color[0];
+  document.getElementById('ci-story').textContent  = ch.intro;
+  document.getElementById('ci-tip').textContent    = '📚 ' + ch.tip;
+  go('s-intro');
+}
+
+// ══════════════════════════════════════════════════════════
+//  START CHAPTER
+// ══════════════════════════════════════════════════════════
+function startChapter() {
+  curScene = 0;
+  hp = 3;
+  coins = 0;
+  go('s-scene');
+  renderScene();
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER SCENE
+// ══════════════════════════════════════════════════════════
+function renderScene() {
+  const ch = CHAPTERS[curChapter];
+  const scene = ch.scenes[curScene];
+  const total = ch.scenes.length;
+  sceneAnswered = false;
+
+  document.getElementById('hud-hp').textContent   = '❤️'.repeat(hp) + '🖤'.repeat(3 - hp);
+  document.getElementById('hud-mid').textContent  = `שאלה ${curScene + 1}/${total}`;
+  document.getElementById('hud-pts').textContent  = coins + ' 🪙';
+  document.getElementById('prog-fill').style.width = (curScene / total * 100) + '%';
+  document.getElementById('prog-fill').style.background = `linear-gradient(90deg, ${ch.color[0]}, ${ch.color[1]})`;
+  document.getElementById('scene-loc').textContent = ch.loc;
+
+  const card = document.getElementById('scene-card');
+  card.style.background = ch.bg;
+  card.style.border = `1px solid ${ch.color[0]}44`;
+  document.getElementById('scene-text').textContent = scene.text;
+
+  // Shuffle choices
+  const shuffled = shuffle(scene.choices.map((c, i) => ({ ...c, _orig: i })));
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  shuffled.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = c.t;
+    b.onclick = () => pickChoice(b, c, shuffled, scene);
+    choicesEl.appendChild(b);
+  });
+
+  document.getElementById('fb-card').style.display = 'none';
+  document.getElementById('btn-next').style.display  = 'none';
+  document.getElementById('btn-retry').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+//  PICK CHOICE
+// ══════════════════════════════════════════════════════════
+function pickChoice(btn, choice, all, scene) {
+  if (sceneAnswered) return;
+  sceneAnswered = true;
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+
+  // Mark correct
+  btns.forEach(b => { if (b.textContent === all.find(c => c.ok).t) b.classList.add('correct'); });
+  if (!choice.ok) btn.classList.add('wrong');
+
+  const fb = document.getElementById('fb-card');
+  const head = document.getElementById('fb-head');
+  const narr = document.getElementById('fb-narrative');
+  const expl = document.getElementById('fb-explain');
+  fb.style.display = 'block';
+
+  if (choice.ok) {
+    fb.className = 'fb-card ok';
+    head.textContent     = '✅ נכון!';
+    narr.textContent     = choice.narrative;
+    expl.textContent     = '📖 ' + scene.explain;
+    coins += 10;
+    document.getElementById('hud-pts').textContent = coins + ' 🪙';
+    document.getElementById('btn-next').style.display = 'block';
+  } else {
+    fb.className = 'fb-card fail';
+    head.textContent     = '❌ לא בדיוק...';
+    narr.textContent     = choice.narrative;
+    expl.textContent     = '📖 ' + scene.explain;
+    hp = Math.max(0, hp - 1);
+    document.getElementById('hud-hp').textContent = '❤️'.repeat(hp) + '🖤'.repeat(3 - hp);
+    if (hp > 0) {
+      document.getElementById('btn-retry').style.display = 'block';
+    } else {
+      document.getElementById('btn-next').style.display = 'block';
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  NEXT / RETRY
+// ══════════════════════════════════════════════════════════
+function nextScene() {
+  curScene++;
+  if (curScene >= CHAPTERS[curChapter].scenes.length) endChapter();
+  else renderScene();
+}
+
+function retryScene() {
+  renderScene();
+}
+
+// ══════════════════════════════════════════════════════════
+//  END CHAPTER
+// ══════════════════════════════════════════════════════════
+function endChapter() {
+  const total   = CHAPTERS[curChapter].scenes.length;
+  const maxCoins = total * 10;
+  const pct     = Math.round(coins / maxCoins * 100);
+
+  let stars = 0;
+  if (pct >= 90) stars = 3;
+  else if (pct >= 60) stars = 2;
+  else if (pct >= 30) stars = 1;
+
+  chapterDone[curChapter]  = stars;
+  chapterCoins[curChapter] = coins;
+  totalCoins += coins;
+
+  const emoji = pct >= 90 ? '🏆' : pct >= 60 ? '🎉' : pct >= 30 ? '😊' : '💪';
+  const msg   = pct >= 90 ? 'מדהים! שלטת בכל החומר של הפרק!'
+              : pct >= 60 ? 'כל הכבוד! עוד קצת ואתה/את שם!'
+              : pct >= 30 ? 'כדאי לחזור על החומר — אתה/את יכול/ה!'
+              : 'חזור/י על המושגים ונסה/י שוב!';
+
+  if (pct >= 90) confetti();
+
+  document.getElementById('ce-emoji').textContent = emoji;
+  document.getElementById('ce-title').textContent = CHAPTERS[curChapter].title + ' — הושלם!';
+  document.getElementById('ce-title').style.color = CHAPTERS[curChapter].color[0];
+  document.getElementById('ce-score').textContent = coins + ' / ' + maxCoins + ' 🪙';
+  document.getElementById('ce-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('ce-msg').textContent   = msg;
+
+  const isLast = curChapter === CHAPTERS.length - 1;
+  const nextBtn = document.getElementById('btn-next-chapter');
+  nextBtn.textContent = isLast ? '🏆 סיום המסע!' : 'הפרק הבא ←';
+
+  go('s-chapter-end');
+}
+
+function nextChapter() {
+  const isLast = curChapter === CHAPTERS.length - 1;
+  if (isLast) { showFinal(); return; }
+  openChapter(curChapter + 1);
+}
+
+// ══════════════════════════════════════════════════════════
+//  FINAL
+// ══════════════════════════════════════════════════════════
+function showFinal() {
+  const allStars  = Object.values(chapterDone).reduce((a, b) => a + b, 0);
+  const maxStars  = CHAPTERS.length * 3;
+  const pct       = Math.round(allStars / maxStars * 100);
+
+  const rank = pct >= 90 ? '🔬 אקולוג בכיר'
+             : pct >= 70 ? '🌿 אקולוג מוסמך'
+             : pct >= 50 ? '🌱 אקולוג מתחיל'
+             : '📚 תלמיד אקולוגיה';
+
+  const crown = pct >= 90 ? '🏆' : pct >= 70 ? '🎓' : pct >= 50 ? '🌟' : '📖';
+
+  const story = pct >= 90
+    ? `"עשית/ת זאת!" הינשוף מנשק את מצחך. "את/ה האקולוג/ית שחיכיתי לו. כדור הארץ בטוח!"
+    \nסיימת את כל 4 תחנות בהצלחה מרשימה. הצטיין/י!`
+    : `"מסע ארוך עשית/ת," אומר הינשוף בחום. "חזור/י על החומר — ובפעם הבאה תגיע/י לכוכבים!"`;
+
+  if (pct >= 90) confetti();
+
+  document.getElementById('final-crown').textContent = crown;
+  document.getElementById('final-rank').textContent  = rank;
+  document.getElementById('final-score').textContent = totalCoins + ' 🪙';
+  document.getElementById('final-stars').textContent = '⭐'.repeat(Math.round(allStars / maxStars * 3)) + '☆'.repeat(3 - Math.round(allStars / maxStars * 3));
+  document.getElementById('final-story').textContent = story;
+
+  go('s-final');
+}
+
+function resetGame() {
+  chapterDone  = {};
+  chapterCoins = {};
+  totalCoins   = 0;
+  renderMap();
+  go('s-map');
+}
+
+// ══════════════════════════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════════════════════════
+function confetti() {
+  const cols = ['#f9c74f','#43aa8b','#4361ee','#f4845f','#90e0ef','#ffd6ff'];
+  for (let i = 0; i < 55; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'conf';
+      const sz = 7 + Math.random() * 9;
+      p.style.cssText = `left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz}px;
+        background:${cols[Math.floor(Math.random()*cols.length)]};
+        border-radius:${Math.random()>.5?'50%':'3px'};
+        animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s;`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 5000);
+    }, i * 40);
+  }
+}
+
+renderMap();
+</script>
+</body>
+</html>
